@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Notebook migration inventory</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="eyebrow">GOOGLE NOTEBOOKS &rarr; MICROSOFT 365</span>
+      <h1>Know what you're moving.</h1>
+      <p>
+        Inventory Gemini Notebook / NotebookLM, recover available originals, and
+        prepare your Copilot Notebooks.
+      </p>
+      <span class="badge"
+        >Local files. Your browser session. No Google API keys.</span
+      >
+    </header>
+    <main>
+      <section class="panel setup">
+        <h2>1. Connect your browser</h2>
+        <p>
+          Install the
+          <a
+            href="https://chromewebstore.google.com/detail/playwright-extension/mmlmfjhmonkocbjadbfplnigmagldckm"
+            target="_blank"
+            rel="noreferrer"
+            >Playwright extension</a
+          >
+          in Chrome and sign in to the correct Google account.
+        </p>
+        <form id="scan-form">
+          <label for="profile">Chrome profile</label>
+          <select id="profile" required>
+            <option value="">Choose a Chrome profile</option>
+          </select>
+          <small id="profile-notice"
+            >Choose the profile where you use Google notebooks. The extension
+            must be installed in that profile.</small
+          >
+          <div id="manual-profile" hidden>
+            <label for="profile-directory">Profile directory</label>
+            <input
+              id="profile-directory"
+              value="Default"
+              pattern="Default|Profile [0-9]+"
+            />
+            <small
+              >Open chrome://version in that profile. Use the last part of
+              Profile Path, e.g. Profile 2, not its display name.</small
+            >
+          </div>
+          <label for="home-url">Notebook home URL</label>
+          <input
+            id="home-url"
+            type="url"
+            value="https://notebook.google.com/"
+            required
+          />
+          <small
+            >Include /u/1/ if needed to select the correct Google account. This
+            scan covers that account only, not every account in Chrome.</small
+          >
+          <details>
+            <summary>Optional extension token</summary>
+            <label for="extension-token">PLAYWRIGHT_MCP_EXTENSION_TOKEN</label>
+            <input id="extension-token" type="password" autocomplete="off" />
+            <small
+              >From this profile's extension settings. Held in memory only.
+              Without it, approve the connection in Chrome.</small
+            >
+          </details>
+          <label class="check"
+            ><input id="download" type="checkbox" checked /> Try to download
+            original files</label
+          >
+          <p class="notice">
+            Collection stays on this machine. Original-file downloads use the
+            browser's download control, or a public HTTPS file URL without
+            cookies. Never bypasses access restrictions. Do not edit notebooks
+            during a scan.
+          </p>
+          <div class="actions">
+            <button type="submit" id="start">Connect &amp; scan</button>
+            <button type="button" class="secondary" id="stop" disabled>
+              Stop after current operation
+            </button>
+          </div>
+        </form>
+        <p class="output">Output folder <code id="output-root"></code></p>
+      </section>
+      <section class="panel">
+        <div class="section-title">
+          <h2>2. Review your inventory</h2>
+          <div class="actions">
+            <button class="secondary" id="new-scan">New scan</button>
+            <button class="secondary" id="save-scan" disabled>Save scan</button>
+            <button class="secondary" id="refresh">Refresh</button>
+          </div>
+        </div>
+        <p class="muted">
+          Progress is saved automatically. Save scan adds a name for later; New
+          scan starts a fresh view without deleting earlier scans or downloaded
+          files.
+        </p>
+        <label for="runs">Saved scans and recovery checkpoints</label>
+        <select id="runs">
+          <option value="">No scans yet</option>
+        </select>
+        <dialog id="save-dialog" aria-labelledby="save-title">
+          <form id="save-form">
+            <h2 id="save-title">Save scan</h2>
+            <label for="scan-name">Scan name</label>
+            <input id="scan-name" required maxlength="100" />
+            <div class="actions">
+              <button type="submit">Save</button>
+              <button type="button" class="secondary" id="save-cancel">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </dialog>
+        <div id="stats" class="stats"></div>
+        <div class="actions" id="exports" hidden>
+          <button class="secondary" data-export="inventory.json">JSON</button>
+          <button class="secondary" data-export="notebooks.csv">
+            Notebooks CSV
+          </button>
+          <button class="secondary" data-export="sources.csv">
+            Sources CSV
+          </button>
+          <button class="secondary" data-export="recreation-checklist.md">
+            Recreation checklist
+          </button>
+          <button class="secondary" id="resume">
+            Resume / retry unfinished
+          </button>
+        </div>
+        <p id="run-path" class="output"></p>
+        <div id="warnings"></div>
+        <label for="search">Filter notebooks or sources</label>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search titles, URLs or migration issues"
+        />
+        <div id="notebooks">
+          <p class="muted">
+            Your inventory will appear here. Missing originals and incomplete
+            results are always flagged.
+          </p>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>3. Optional Copilot descriptions</h2>
+        <p>
+          Use your GitHub Copilot model access to infer descriptions from
+          <strong>notebook and source titles only</strong>. No document bodies,
+          URLs, browser snapshots or files are sent to the model. This is online
+          AI and may consume your Copilot allowance.
+        </p>
+        <p>
+          Use an existing Copilot sign-in or sign in here. No separate CLI
+          installation or API key is needed. Account and organizational model
+          restrictions apply.
+        </p>
+        <div class="actions">
+          <button id="login" class="secondary">Sign in to GitHub.com</button>
+          <button id="models" class="secondary">Load my Copilot models</button>
+          <select id="model" aria-label="Copilot model">
+            <option value="">Load models first</option>
+          </select>
+        </div>
+        <p id="copilot-status" role="status" aria-live="polite">
+          Models will load automatically after sign-in. Already signed in? Click
+          Load my Copilot models.
+        </p>
+        <div id="login-panel" class="notice" hidden>
+          <p>
+            Open
+            <a id="login-url" target="_blank" rel="noreferrer"
+              >GitHub device authorization</a
+            >
+            and enter this one-time code: <strong id="login-code"></strong>
+          </p>
+          <p>
+            Waiting for GitHub authorization. Only authorize the sign-in you
+            just started.
+          </p>
+          <button id="login-cancel" class="secondary">Cancel sign-in</button>
+        </div>
+        <label class="check"
+          ><input type="checkbox" id="consent" /> I consent to sending this
+          scan's notebook and source titles to GitHub Copilot.</label
+        >
+        <button id="summarize" class="secondary">
+          Generate title-based descriptions
+        </button>
+      </section>
+      <section class="panel">
+        <h2>Activity</h2>
+        <div id="message" role="status" aria-live="polite">
+          Ready to connect.
+        </div>
+        <pre id="activity"></pre>
+      </section>
+    </main>
+    <footer>
+      Read-only inventory: no Google edits, sharing changes, Google-to-M365
+      uploads or automatic notebook creation. Google UI automation is
+      experimental; verify reported counts and warnings before migration.
+    </footer>
+  </body>
+</html>

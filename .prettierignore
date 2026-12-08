@@ -1,0 +1,9 @@
+node_modules
+dist
+inventory-data
+package-lock.json
+.playwright-mcp
+.copilot
+playwright-report
+test-results
+coverage

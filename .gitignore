@@ -1,0 +1,57 @@
+# Only these top-level project paths are publishable by default.
+/*
+!/.gitignore
+!/.gitattributes
+!/.prettierignore
+!/README.md
+!/package.json
+!/package-lock.json
+!/tsconfig.json
+!/src/
+!/public/
+!/tests/
+
+# Runtime data and generated output, including copies nested in source folders.
+node_modules/
+dist/
+inventory-data/
+.playwright-mcp/
+.copilot/
+playwright-report/
+test-results/
+coverage/
+screenshots/
+inventory.json
+notebooks.csv
+sources.csv
+recreation-checklist.md
+*.download
+*.tmp
+*.log
+
+# Local configuration, credentials and signing material.
+.env*
+.npmrc
+.yarnrc*
+.mcp.json
+*.pem
+*.key
+*.p12
+*.pfx
+.vscode/
+.idea/
+
+# Recovered documents and export archives are never source code.
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
+*.xls
+*.xlsx
+*.zip
+
+# Local operating-system files.
+.DS_Store
+Thumbs.db
+Desktop.ini
